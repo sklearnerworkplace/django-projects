@@ -1,0 +1,90 @@
+{%extends "base.html"%}
+{% block start %}
+{{request.user}}
+<br>
+{{request.user.first_name}}
+<br>
+{{request.user.last_name}}
+<!-- {{request.user.password}} -->
+<div class="container pt-5">
+  <div class="col-12 mx-auto">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- Language Section -->
+        <div class="mb-4">
+            <h2 class="text-primary ">Add Courses</h2>
+            <hr>
+            <div class="form-group">
+                <label for="id_name my-2">Title</label>
+                <input type="text" name="name" id="id_name" class="form-control">
+            </div>
+        </div>
+
+        <!-- Concepts Section -->
+        <div class="mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h2 class="m-0 text-primary">Concepts</h2>
+                <!-- Note type="button" so it doesn't trigger form submit -->
+                <button type="button" id="add-concept-btn" class="btn btn-primary btn-sm">+ ADD</button>
+            </div>
+            <hr>
+
+            <!-- Container for dynamically added concept rows -->
+            <div id="concepts-container">
+                <div class="d-flex align-items-center gap-2 mb-2 concept-row">
+                    <input type="text" name="concept_name" class="form-control" placeholder="Enter concept name" required>
+                    <button type="button" class="btn btn-danger add-topic" onclick="add_subtopic('cno-1', 'concept-1')">+topic</button>
+                </div>
+                <div class="container-concept-row concepts concept-1">
+                    
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('concepts-container');
+    const addBtn = document.getElementById('add-concept-btn');
+
+    // 1. Add new concept input on click
+    addBtn.addEventListener('click', function() {
+        const newRow = document.createElement('div');
+        const newtopicRow = document.createElement('div');
+        newRow.className = 'd-flex align-items-center gap-2 mb-2 concept-row';
+        newtopicRow.className = 'container-concept-row concepts';
+        newRow.innerHTML = `
+            <input type="text" name="concept_name" class="form-control" placeholder="Enter concept name" required>
+            <button type="button" class="btn btn-danger remove-btn">-</button>
+            <button type="button" class="btn btn-danger remove-btn">+topic</button>
+        `;
+        newtopicRow.innerHTML = ``;
+
+        container.appendChild(newRow);
+        container.appendChild(newtopicRow);
+    });
+
+    // 2. Remove concept input row when clicking '-'
+    container.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('remove-btn')) {
+            // Prevent deleting if it's the last remaining row (optional)
+            const rows = container.querySelectorAll('.concept-row');
+            if (rows.length > 1) {
+                e.target.closest('.concept-row').remove();
+            } else {
+                // Just clear the input value if only one remains
+                e.target.closest('.concept-row').querySelector('input').value = '';
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

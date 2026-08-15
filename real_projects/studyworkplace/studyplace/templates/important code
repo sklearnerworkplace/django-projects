@@ -1,0 +1,149 @@
+sidebar and main div
+if you click sidebar button 
+change main  div page 
+how to do in djnago
+
+To achieve this dynamic behavior where clicking a sidebar button updates or swaps the content inside a main content div in Django, you have two primary approaches depending on your project's needs:
+
+AJAX / Fetch API (Modern & Seamless, No Full Page Reload)
+
+HTMX (Cleanest Django approach, Minimal JavaScript)
+
+Option 1: HTMX (Recommended for Django)
+HTMX allows you to swap HTML content directly from Django views into target elements on your page without writing custom JavaScript or complex API code.
+
+1. Include HTMX in your Base Template
+Add the HTMX script tag in the <head> of your base.html:
+
+HTML
+<!-- base.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Django App</title>
+    <!-- HTMX CDN -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+</head>
+<body>
+    <div style="display: flex;">
+        <!-- Sidebar -->
+        <div id="sidebar" style="width: 200px;">
+            <button hx-get="{% url 'dashboard_content' %}" 
+                    hx-target="#main-content" 
+                    hx-swap="innerHTML">
+                Dashboard
+            </button>
+            <button hx-get="{% url 'profile_content' %}" 
+                    hx-target="#main-content" 
+                    hx-swap="innerHTML">
+                Profile
+            </button>
+        </div>
+
+        <!-- Main Content Area -->
+        <div id="main-content" style="flex-grow: 1; padding: 20px;">
+            <h2>Welcome</h2>
+            <p>Select an option from the sidebar.</p>
+        </div>
+    </div>
+</body>
+</html>
+hx-get: The Django URL to request.
+
+hx-target: The CSS selector of the container to update (#main-content).
+
+hx-swap: Replaces the inner HTML of the target element.
+
+2. Define Partial Templates
+Create lightweight HTML fragments for the content sections:
+
+templates/partials/dashboard.html:
+
+HTML
+<h2>Dashboard Page</h2>
+<p>Here are your dashboard analytics...</p>
+templates/partials/profile.html:
+
+HTML
+<h2>User Profile</h2>
+<p>Manage your account settings here.</p>
+3. Write the Django Views (views.py)
+Return partial template renders:
+
+Python
+from django.shortcuts import render
+
+def index(request):
+    return render(request, 'base.html')
+
+def dashboard_content(request):
+    return render(request, 'partials/dashboard.html')
+
+def profile_content(request):
+    return render(request, 'partials/profile.html')
+4. Configure urls.py
+Python
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.index, name='index'),
+    path('content/dashboard/', views.dashboard_content, name='dashboard_content'),
+    path('content/profile/', views.profile_content, name='profile_content'),
+]
+Option 2: Vanilla JavaScript (Fetch API)
+If you prefer standard JavaScript without external libraries:
+
+1. Template Structure (index.html)
+HTML
+<div style="display: flex;">
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <button class="nav-btn" data-url="{% url 'dashboard_content' %}">Dashboard</button>
+        <button class="nav-btn" data-url="{% url 'profile_content' %}">Profile</button>
+    </div>
+
+    <!-- Main Content Area -->
+    <div id="main-content">
+        <h2>Welcome</h2>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.nav-btn').forEach(button => {
+    button.addEventListener('click', function() {
+        const url = this.getAttribute('data-url');
+        
+        fetch(url, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.text())
+        .then(html => {
+            document.getElementById('main-content').innerHTML = html;
+        });
+    });
+});
+</script>
+2. Django View Logic (views.py)
+Python
+from django.shortcuts import render
+
+def index(request):
+    return render(request, 'index.html')
+
+def dashboard_content(request):
+    return render(request, 'partials/dashboard.html')
+
+def profile_content(request):
+    return render(request, 'partials/profile.html')
+Which approach should you pick?
+Choose HTMX if you want declarative code with almost no JavaScript writing, making Django work like a full SPA (Single Page Application).
+
+Choose Fetch API if you want pure native browser standards without importing additional scripts.
+
+
+Sharing '
+New Tab
+'

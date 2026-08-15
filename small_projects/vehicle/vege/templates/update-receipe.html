@@ -1,0 +1,29 @@
+{% extends "base.html"%}
+{% block title %} {{page}} {% endblock %}
+{% block start %}
+<div class="container pt-5 ">
+    <div class="col-xl-6 mx-auto card p-5 shadow">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <h3>Update Receipe</h3>
+            <hr>
+            <div>
+                <label for="exampleInputName" class="form-label">Receipe name</label>
+                <input type="text" name="receipe_name" value="{{queryset.receipe_name}}" class="form-control">
+                
+            </div>
+            <div>
+                <label for="exampleInputDescription" class="form-label">Description</label>
+                <textarea type="text" name="receipe_description" class="form-control">{{queryset.receipe_description}}</textarea>
+                
+            </div>
+            <div>
+                <label for="exampleInputImage" class="form-label">Image File</label>
+                <input type="file" name="receipe_image" class="form-control">
+            </div>
+            
+            <button type="submit" class="btn btn-primary d-block mx-auto mt-5">Update Receipe</button>
+        </form>
+    </div>
+</div>
+{% endblock%}

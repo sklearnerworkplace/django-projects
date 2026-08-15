@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block start %}
+<!-- {{request.user}}
+{{request.user.first_name}}
+{{request.user.last_name}} -->
+  <!-- Top Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+    <div class="container-fluid">
+      <button class="btn btn-dark d-md-none me-2" type="button" id="sidebarToggle">
+        <i class="bi bi-list fs-4"></i>
+      </button>
+      <a class="navbar-brand fw-bold me-auto" href="#">
+        <i class="bi bi-speedometer2 me-2"></i> Work Place
+      </a>
+      
+      <div class="d-flex align-items-center gap-3">
+        <div class="dropdown">
+          <a class="text-light text-decoration-none dropdown-toggle d-flex align-items-center gap-2" href="#" id="userMenu" data-bs-toggle="dropdown">
+            <img src="https://via.placeholder.com/35" class="rounded-circle" alt="User">
+            <span class="d-none d-sm-inline">{{request.user.first_name|capfirst }} {{request.user.last_name|capfirst }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#"><i class="bi bi-person me-2"></i>Profile</a></li>
+            <li><a class="dropdown-item" href="#"><i class="bi bi-gear me-2"></i>Settings</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="/logout/"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div class="row">
+      <!-- Sidebar Navigation -->
+      <nav id="sidebar" class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse shadow-sm">
+        <div class="position-sticky pt-3">
+          <ul class="nav flex-column gap-1">
+            <li class="nav-item">
+              <a class="nav-link active rounded" href="/">
+                <i class="bi bi-house-door me-2"></i> Dashboard
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link sidebar_link rounded text-secondary" data-page="/my-courses/">
+                <i class="bi bi-book me-2"></i> My Courses
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link sidebar_link rounded text-secondary" data-page="/add/">
+                <i class="bi bi-journal-plus me-2"></i> Add Course
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link sidebar_link rounded text-secondary" href="#">
+                <i class="bi bi-hourglass-split me-2"></i> Pending
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link sidebar_link rounded text-secondary" data-page="#">
+                <i class="bi bi-people me-2"></i> Customers
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link sidebar_link rounded text-secondary" data-page="#">
+                <i class="bi bi-cart me-2"></i> Orders
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link sidebar_link rounded text-secondary" data-page="#">
+                <i class="bi bi-graph-up me-2"></i> Analytics
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link sidebar_link rounded text-secondary" href="#">
+                <i class="bi bi-gear me-2"></i> Settings
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <!-- <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4 py-4"> -->
+        
+        <!-- <iframe class="col-md-9 ms-sm-auto col-lg-10 md-4" name="my_iframe" src="{% url 'overview' %}" id="main_project" title="overview" allowfullscreen height="950px"></iframe> -->
+         <main class="col-md-9 ms-sm-auto col-lg-10 md-4" id="main-content" style="height: 950px;">
+            {{language.name}}
+            {{concepts}}
+        </main>
+
+      <!-- </main> -->
+    </div>
+  </div>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const links = document.querySelectorAll('.sidebar .sidebar_link');
+        const mainContent = document.getElementById('main-content');
+        fetch('/overview/')  // Replace with your default URL
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById('main-content').innerHTML = data;
+            });
+        // Function to load content dynamically
+        async function loadPage(pageUrl) {
+            try {
+            const response = await fetch(pageUrl);
+            if (!response.ok) {
+                throw new Error(`Failed to load: ${response.statusText}`);
+            }
+            const html = await response.text();
+            mainContent.innerHTML = html;
+            } catch (error) {
+            mainContent.innerHTML = `<p style="color: red;">Error loading content. Please try again.</p>`;
+            console.error(error);
+            }
+        }
+
+        // Attach click listener to each sidebar link
+        links.forEach(link => {
+            link.addEventListener('click', (event) => {
+            event.preventDefault(); // Prevent page reload
+
+            // Update active state styling
+            links.forEach(item => item.classList.remove('active'));
+            link.classList.add('active');
+
+            // Fetch and display requested page
+            const pageToLoad = link.getAttribute('data-page');
+            if (pageToLoad) {
+                loadPage(pageToLoad);
+            }
+            });
+        });
+    });
+</script>
+{% endblock %}
