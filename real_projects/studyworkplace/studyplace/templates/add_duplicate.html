@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://getbootstrap.com/docs/5.3/assets/css/docs.css" rel="stylesheet">
+    <title>Bootstrap Example</title>
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+  </head>
+  <body>
+<div class="container pt-5">
+  <div class="col-12 mx-auto">
+    <form method="POST" enctype="multipart/form-data">
+
+        <!-- Language Section -->
+        <div class="mb-4">
+            <h2 class="text-primary ">Add Courses</h2>
+            <hr>
+            <div class="form-group">
+                <label for="id_name my-2">Title</label>
+                <input type="text" name="name" id="id_name" class="form-control">
+            </div>
+        </div>
+
+        <!-- Concepts Section -->
+        <div class="mb-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <h2 class="m-0 text-primary">Concepts</h2>
+                <!-- Note type="button" so it doesn't trigger form submit -->
+                <button type="button" id="add-concept-btn" class="btn btn-primary btn-sm">+ ADD</button>
+            </div>
+            <hr>
+
+            <!-- Container for dynamically added concept rows -->
+            <div id="concepts-container">
+                <div class="concepts concept-1">
+                    <div class="d-flex align-items-center gap-2 mb-2 concept-row">
+                        <input type="text" name="concept_name" class="form-control" placeholder="Enter concept name" required>
+                        <button type="button" class="btn btn-success add-topic-btn">+topic</button>
+                    </div>
+                    <div class="container-concept-row cpt-1-topics cpt-topics ps-5">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Submit Button -->
+        <div class="text-center">
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </div>
+    </form>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const container = document.getElementById('concepts-container');
+    const addBtn = document.getElementById('add-concept-btn');
+
+    // 1. Add new concept input on click
+    addBtn.addEventListener('click', function() {
+        const main = document.createElement('div');
+        const newRow = document.createElement('div');
+        const newtopicRow = document.createElement('div');
+        const concepts_rows = container.querySelectorAll('.concepts');
+        console.log(concepts_rows.length);
+        const concept_number = concepts_rows.length+1
+        main.className = 'concepts concept-'+ concept_number;
+        container.appendChild(main);
+        newRow.className = 'd-flex align-items-center gap-2 mb-2 concept-row';
+        newtopicRow.className = 'container-concept-row cpt-'+concept_number+'-topics cpt-topics ps-5';
+            newRow.innerHTML = `
+                <input type="text" name="concept_name" class="form-control" placeholder="Enter concept name" required>
+                <button type="button" class="btn btn-danger remove-btn">-</button>
+                <button type="button" class="btn btn-success add-topic-btn">+topic</button>
+            `;
+        main.appendChild(newRow);
+        main.appendChild(newtopicRow);
+    });
+
+    // 2. Remove concept input row when clicking '-'
+    container.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('remove-btn')) {
+            // Prevent deleting if it's the last remaining row (optional)
+            const rows = container.querySelectorAll('.concept-row');
+            if (rows.length > 1) {
+                e.target.closest('.concepts').remove();
+                const concepts = container.querySelectorAll('.concepts');
+                const cpt_topics = container.querySelectorAll('.cpt-topics');
+                // console.log(concepts.length);
+                const no_concepts = concepts.length;
+                const no_cpt_topics = cpt_topics.length;
+                let i = 1;
+                let j = 1;
+                concepts.forEach(concept => {
+
+                    concept.className = "concepts concept-"+i;
+                    i++;
+                });
+                cpt_topics.forEach(cpt_topic => {
+
+                    cpt_topic.className = "container-concept-row cpt-"+j+"-topics cpt-topics ps-4";
+                    
+                    const topics_inputs = cpt_topic.querySelectorAll(".topic");
+                    const topics_len = topics_inputs.length
+                    console.log(topics_len);
+                    topics_inputs.forEach(input => {
+                        input.name = "concept-"+j;
+                    });
+                    j++;
+
+                });
+
+                // alert(no_concepts);
+                // alert("hello");
+            } else {
+                // Just clear the input value if only one remains
+                e.target.closest('.concept-row').querySelector('input').value = '';
+            }
+        }
+    });
+    container.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('add-topic-btn')) {
+            const rows = container.querySelectorAll('.concepts');
+            if (rows.length >= 1) {
+                const parentDiv = e.target.closest('.concepts');
+                const check_classNames = e.target.closest('.concepts').classList;
+                console.log(check_classNames[1]);
+                const subtopicsContainer = parentDiv.querySelector('.cpt-topics');
+                
+                const newRow = document.createElement('div');
+                newRow.className = 'd-flex align-items-center gap-2 mb-2 topic-row';
+                const input = document.createElement("input");
+                input.type = "text";
+                input.placeholder = "Enter Topic name";
+                input.className = "form-control topic";
+                input.name = check_classNames[1];
+                const button =  document.createElement("button");
+                button.type = "button";
+                button.className = "btn btn-danger topic-remove-btn";
+                button.append("-")
+                newRow.appendChild(input);
+                newRow.appendChild(button);
+                // newRow.innerHTML = `
+                // <input type="text" name="topic_name" class="form-control topic" placeholder="Enter topic name" required>
+                // <button type="button" class="btn btn-danger topic-remove-btn">-</button>`;
+                
+                subtopicsContainer.appendChild(newRow);
+            }
+        }
+    });
+    container.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('topic-remove-btn')) {
+            // Prevent deleting if it's the last remaining row (optional)
+            const rows = container.querySelectorAll('.topic-row');
+            if (rows.length >= 1) {
+                e.target.closest('.topic-row').remove();
+            } else {
+                // Just clear the input value if only one remains
+                e.target.closest('.topic-row').querySelector('input').value = '';
+            }
+        }
+    });
+});
+</script>
+</body>
+</html>

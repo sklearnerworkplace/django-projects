@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Parent Div Selection</title>
+</head>
+<body>
+  <div class="outer-div">
+    <div class="middle-div">
+      <div class="inner-div" id="myElement">
+        Click me to find my parent div
+      </div>
+      <div class="topic">
+        Click me to find my parent div
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // Get the target element
+    const element = document.getElementById("myElement");
+
+    // 1️⃣ Immediate parent div
+    const immediateParent = element.parentElement;
+    console.log("Immediate parent:", immediateParent);
+
+    // 2️⃣ Closest ancestor div with a specific class
+    const parentWithClass = element.closest(".outer-div");
+    console.log("Closest .outer-div:", parentWithClass);
+    // 2️⃣ Closest ancestor div with a specific class
+    const parentWithClass1 = parentWithClass.querySelector(".topic");
+    console.log("Closest .topic:", parentWithClass1);
+
+    // Example: highlight the found parent
+    // if (parentWithClass) {
+    //   parentWithClass.style.border = "2px solid red";
+    // }
+    if (parentWithClass1) {
+      parentWithClass1.style.border = "2px solid red";
+    }
+  </script>
+</body>
+</html>
